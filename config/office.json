@@ -1,0 +1,22 @@
+{
+  "office_name": "Agent Office",
+  "database_path": "data/office.db",
+  "worktree_root": "worktrees",
+  "max_concurrent_model_jobs": 3,
+  "max_dynamic_agents": 7,
+  "max_parallel_tasks": 3,
+  "schedule_prewarm_minutes": 10,
+  "watchdog_timeout_seconds": 420,
+  "daily_debrief_hour": 23,
+  "mock_stage_pacing_seconds": 0.7,
+  "resident_processes_enabled": true,
+  "require_approval_before_write": true,
+  "keep_worktrees_after_completion": true,
+  "planner_provider": "claude",
+  "builder_provider": "codex",
+  "reviewer_provider": "claude",
+  "model_timeout_seconds": 900,
+  "command_timeout_seconds": 600,
+  "host": "127.0.0.1",
+  "port": 8765
+}

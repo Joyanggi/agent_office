@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0b10" />
+    <title>Agent Office</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260714-18" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="command-bar">
+        <div class="command-brand"><span class="brand-led"></span><strong id="office-name">AGENT OFFICE</strong></div>
+        <div class="command-counters" aria-label="사무실 운영 현황">
+          <span class="counter-chip">세션 <b id="session-count">0</b></span>
+          <span class="counter-chip">워커 <b id="worker-count">0</b> <small id="worker-window">(15분 0)</small></span>
+          <button class="counter-chip" data-drawer="task">태스크 <b id="task-count-top">0</b></button>
+          <button class="counter-chip approval" data-drawer="approval">승인대기 <b id="approval-count-top">0</b></button>
+          <span class="counter-chip">위험 <b id="risk-count">0</b></span>
+        </div>
+        <div class="command-status">
+          <span id="discord-chip" class="connection-chip discord">● DISCORD</span>
+          <span id="online-chip" class="connection-chip online">● ONLINE</span>
+          <span id="provider-chip" class="connection-chip">MOCK</span>
+          <span id="execution-chip" class="connection-chip locked">MODEL LOCKED</span>
+          <time id="office-clock">--시 --분 --초</time>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <nav class="nav-rail" aria-label="Agent Office 메뉴">
+          <button class="rail-button active" data-drawer="none" title="사무실">⌂</button>
+          <button class="rail-button" data-drawer="task" title="새 업무">＋</button>
+          <button class="rail-button" data-drawer="project" title="프로젝트">▣</button>
+          <button class="rail-button" data-drawer="model" title="모델 설정">⚙</button>
+          <button class="rail-button" data-drawer="approval" title="승인">✓</button>
+          <button class="rail-button" data-drawer="radio" title="Discord와 활동 기록">◉</button>
+        </nav>
+        <main class="dashboard">
+          <section class="visual-zone">
+            <canvas id="office-canvas" width="1280" height="720" aria-label="에이전트 픽셀 사무실"></canvas>
+            <div class="phase-data hidden">
+              <span id="phase-icon">☀</span>
+              <div><b id="phase-label">오후</b><small id="weather-label">맑음 · 조명 자동</small></div>
+            </div>
+            <div class="canvas-hud hud-top-left"><span class="pulse"></span><b>LIVE</b><span id="hud-summary">7 agents · idle</span></div>
+            <div class="canvas-hud hud-bottom-right">캐릭터를 눌러 담당자와 대화</div>
+
+            <aside class="agent-inspector">
+              <div class="inspector-heading"><span id="inspector-title" class="section-kicker">MASTER STAFF</span><i id="selected-status-dot"></i></div>
+              <div id="agent-focus" class="agent-focus empty-focus">
+                <div class="focus-avatar">?</div>
+                <div><h2>에이전트를 선택하세요</h2><p>사무실 캐릭터를 누르면 상세 상태를 확인할 수 있습니다.</p></div>
+              </div>
+              <button id="agent-message-open" class="inspector-message-button">▶ 이 에이전트에게 메시지</button>
+            </aside>
+
+            <aside class="system-console">
+              <div class="system-console-title"><span>→</span><b id="message-target-label">Sys Engineer</b></div>
+              <form id="agent-message-form" class="agent-message-form">
+                <input id="agent-message" maxlength="2000" placeholder="Sys Engineer에게 메시지…" />
+                <button type="submit" title="보내기">↗</button>
+              </form>
+            </aside>
+
+            <div id="agent-dock" class="agent-dock" aria-label="에이전트 상태"></div>
+            <div id="office-empty" class="canvas-empty hidden">사무실을 불러오는 중…</div>
+          </section>
+
+          <section class="operations-deck">
+            <section class="workload-panel">
+              <header class="panel-heading">
+                <div><span class="section-kicker">TODAY</span><h2>오늘 작업량</h2></div>
+                <span class="live-source">LOCAL DB · LIVE</span>
+              </header>
+
+              <div class="metric-grid">
+                <div class="metric"><span>비용</span><strong id="metric-cost">$0.00</strong></div>
+                <div class="metric"><span>호출</span><strong id="metric-calls">0</strong></div>
+                <div class="metric"><span>입력 tok</span><strong id="metric-input">측정 대기</strong></div>
+                <div class="metric"><span>출력 tok</span><strong id="metric-output">측정 대기</strong></div>
+                <div class="metric"><span>캐시 read</span><strong id="metric-cache-read">측정 대기</strong></div>
+                <div class="metric"><span>캐시 write</span><strong id="metric-cache-write">측정 대기</strong></div>
+              </div>
+
+              <div class="capacity-list" aria-label="모델 사용량">
+                <div class="capacity-row" data-quota="claude:5h"><b>Claude 5시간</b><div class="quota-track"><meter value="0" min="0" max="100"></meter><i></i></div><span>미연결</span><time>사용량 입력 대기</time></div>
+                <div class="capacity-row codex" data-quota="codex:5h"><b>Codex 5시간</b><div class="quota-track"><meter value="0" min="0" max="100"></meter><i></i></div><span>미연결</span><time>사용량 입력 대기</time></div>
+                <div class="capacity-row weekly" data-quota="claude:weekly"><b>Claude 주간</b><div class="quota-track"><meter value="0" min="0" max="100"></meter><i></i></div><span>미연결</span><time>권장 페이스 포함</time></div>
+                <div class="capacity-row codex weekly" data-quota="codex:weekly"><b>Codex 주간</b><div class="quota-track"><meter value="0" min="0" max="100"></meter><i></i></div><span>미연결</span><time>권장 페이스 포함</time></div>
+              </div>
+
+              <div class="agent-load-head"><span>에이전트 활동</span><small>오늘 이벤트 기준</small></div>
+              <div id="agent-load-list" class="agent-load-list"></div>
+            </section>
+
+            <section class="task-board-panel">
+              <header class="panel-heading task-heading">
+                <div><span class="section-kicker">TASKS</span><h2 id="task-board-title">전체 프로젝트</h2></div>
+                <div class="task-summary"><b id="task-count">0</b><span>tasks</span></div>
+              </header>
+              <div id="task-mini-list" class="task-board"></div>
+            </section>
+
+          </section>
+        </main>
+      </div>
+
+      <button id="demo-button" class="hidden" type="button">시운전</button>
+      <b id="approval-badge" class="hidden">0</b>
+      <div id="project-count" class="hidden">0</div>
+      <div id="project-mini-list" class="hidden"></div>
+
+      <section id="drawer" class="drawer hidden" aria-live="polite">
+        <div class="drawer-backdrop" data-close-drawer></div>
+        <div class="drawer-card">
+          <header><div><span class="section-kicker" id="drawer-kicker">CEO DESK</span><h2 id="drawer-title">새 업무 지시</h2></div><button type="button" class="close-button" data-close-drawer>×</button></header>
+
+          <div id="drawer-task" class="drawer-page hidden">
+            <form id="task-form" class="office-form">
+              <label>프로젝트<select id="task-project"><option value="">일반 업무 · 계획만</option></select></label>
+              <label>업무 제목<input id="task-title" maxlength="120" required placeholder="예: 로그인 오류를 찾아 고쳐줘" /></label>
+              <label>자세한 지시<textarea id="task-request" required rows="6" placeholder="원하는 결과와 중요한 조건을 자연어로 적어주세요."></textarea></label>
+              <button type="submit" class="action-button">비서실장에게 전달</button>
+            </form>
+            <p id="task-message" class="form-message"></p>
+          </div>
+
+          <div id="drawer-project" class="drawer-page hidden">
+            <p class="drawer-copy">어떤 Git 저장소든 등록할 수 있습니다. 프로젝트별 기술과 명령은 저장소를 읽어 자동 감지합니다.</p>
+            <form id="project-form" class="office-form compact-form">
+              <label>표시 이름 <small>선택</small><input id="project-name" placeholder="예: my-service" /></label>
+              <label>로컬 Git 경로<input id="project-path" required placeholder="/Users/me/projects/my-service" /></label>
+              <button type="submit" class="action-button">사무실에 등록</button>
+            </form>
+            <p id="project-message" class="form-message"></p>
+            <div id="project-list" class="drawer-list"></div>
+          </div>
+
+          <div id="drawer-model" class="drawer-page hidden">
+            <div class="model-settings-intro">
+              <span>MODEL ROUTER</span>
+              <div>
+                <b>직원마다 사용할 구독 모델을 선택하세요.</b>
+                <small>API 키 과금이 아니라 현재 로그인된 Claude Code Pro와 ChatGPT Plus CLI를 사용합니다. 변경은 다음 모델 호출부터 적용됩니다.</small>
+              </div>
+            </div>
+            <div id="model-groups" class="model-groups"></div>
+            <p id="model-message" class="form-message"></p>
+          </div>
+
+          <div id="drawer-approval" class="drawer-page hidden">
+            <p class="drawer-copy">계획을 먼저 확인한 뒤, 별도 Git worktree에서 파일을 수정하도록 승인합니다. Discord 승인도 같은 대기열에 반영됩니다.</p>
+            <div id="approval-list" class="drawer-list"></div>
+          </div>
+
+          <div id="drawer-radio" class="drawer-page hidden">
+            <div class="discord-note"><span>●</span><div><b>Discord connected</b><small>사무실 보고와 업무 지시가 같은 이벤트 스트림을 사용합니다.</small></div></div>
+            <div id="event-feed" class="event-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+    <script src="/static/app.js?v=20260714-18"></script>
+  </body>
+</html>

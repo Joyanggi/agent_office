@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.agent-office.local</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__AGENT_OFFICE_ROOT__/scripts/run.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__AGENT_OFFICE_ROOT__</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__HOME__/.local/bin:/Applications/Codex.app/Contents/Resources:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>15</integer>
+  <key>StandardOutPath</key>
+  <string>__AGENT_OFFICE_ROOT__/data/agent-office.log</string>
+  <key>StandardErrorPath</key>
+  <string>__AGENT_OFFICE_ROOT__/data/agent-office-error.log</string>
+</dict>
+</plist>
